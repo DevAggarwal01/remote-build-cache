@@ -1,0 +1,7 @@
+/.deps/
+/build/
+/out/
+/vcpkg_installed/
+/experiments/
+__pycache__/
+bazel-*

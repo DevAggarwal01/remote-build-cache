@@ -1,0 +1,43 @@
+syntax = "proto3";
+package rbc.control;
+import "build/bazel/remote/execution/v2/remote_execution.proto";
+service Control {
+  rpc SubmitObservations(ObservationReport) returns (ObservationReply);
+  rpc BeginRun(BeginRunRequest) returns (RunReply);
+  rpc HeartbeatRun(RunRequest) returns (RunReply);
+  rpc EndRun(EndRunRequest) returns (RunReply);
+}
+message Observation {
+  string observation_id = 1;
+  build.bazel.remote.execution.v2.Digest action_digest = 2;
+  double execution_seconds = 3;
+}
+message ObservationReport { repeated Observation observations = 1; }
+message ObservationReply { uint64 accepted = 1; uint64 duplicate = 2; uint64 missing = 3; }
+message BeginRunRequest {
+  string run_id = 1;
+  string repository = 2;
+  repeated string targets = 3;
+  string platform = 4;
+  string toolchain = 5;
+  string configuration = 6;
+  string commit = 7;
+  bool prefetch = 8;
+}
+message RunRequest { string run_id = 1; }
+message EndRunRequest { string run_id = 1; bool success = 2; }
+message RunReply {
+  string cache_endpoint = 1;
+  string run_id = 2;
+  uint64 demand_bytes = 3;
+  uint64 edge_hit_bytes = 4;
+  uint64 foreground_upstream_bytes = 5;
+  uint64 prefetch_upstream_bytes = 6;
+  uint64 bypasses = 7;
+  uint64 coalesced_fills = 8;
+  uint64 prefetched_used_bytes = 9;
+  uint64 prefetched_unused_bytes = 10;
+  uint64 prefetched_evicted_unused_bytes = 11;
+  uint64 prefetched_used_later_bytes = 12;
+}
+message Trace { repeated build.bazel.remote.execution.v2.Digest digests = 1; }

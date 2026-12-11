@@ -1,0 +1,35 @@
+# Linux host networking keeps run-specific ephemeral listener ports reachable.
+# All listeners are loopback-only; remote deployments must explicitly choose bind
+# addresses, certificates, firewall rules and runner access to the run-port range.
+services:
+  central:
+    build: .
+    image: remote-build-cache:local
+    network_mode: host
+    user: "${RBC_UID:-1000}:${RBC_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./out/deployment/central:/cache
+      - ./out/credentials:/credentials:ro
+    command: [--root, /cache, --listen, "127.0.0.1:9092", --eviction, cost,
+      --tls-cert, /credentials/cert.pem, --tls-key, /credentials/key.pem,
+      --read-token-file, /credentials/reader.token, --write-token-file, /credentials/writer.token]
+    restart: unless-stopped
+  edge:
+    image: remote-build-cache:local
+    depends_on: [central]
+    network_mode: host
+    user: "${RBC_UID:-1000}:${RBC_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./out/deployment/edge:/cache
+      - ./out/credentials:/credentials:ro
+    command: [--root, /cache, --listen, "127.0.0.1:9093", --upstream, "127.0.0.1:9092",
+      --upstream-ca, /credentials/cert.pem, --upstream-token-file, /credentials/writer.token,
+      --tls-cert, /credentials/cert.pem, --tls-key, /credentials/key.pem,
+      --read-token-file, /credentials/reader.token, --write-token-file, /credentials/writer.token]
+    restart: unless-stopped

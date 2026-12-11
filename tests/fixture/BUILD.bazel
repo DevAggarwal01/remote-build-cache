@@ -1,0 +1,17 @@
+cc_library(
+    name = "alpha",
+    srcs = ["alpha.cc"],
+    hdrs = ["alpha.h"],
+)
+
+cc_library(
+    name = "beta",
+    srcs = ["beta.cc"],
+    hdrs = ["beta.h"],
+)
+
+cc_binary(
+    name = "demo",
+    srcs = ["main.cc"],
+    deps = [":alpha", ":beta"],
+)

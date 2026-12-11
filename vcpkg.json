@@ -1,0 +1,6 @@
+{
+  "name": "remote-build-cache",
+  "version-string": "0.1.0",
+  "builtin-baseline": "f986b05c3624773d2af153059733ef0e3c01c91b",
+  "dependencies": ["grpc", "protobuf", "openssl", "sqlite3", "gtest"]
+}

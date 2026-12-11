@@ -1,0 +1,30 @@
+name: build-and-test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/out/vcpkg-binary-cache
+      VCPKG_MAX_CONCURRENCY: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang ninja-build cmake curl zip unzip tar pkg-config autoconf automake libtool
+      - run: mkdir -p out/vcpkg-binary-cache
+      - uses: actions/cache@v4
+        with:
+          path: out/vcpkg-binary-cache
+          key: vcpkg-linux-clang-${{ hashFiles('vcpkg.json', 'dependencies.lock.json') }}
+      - run: bash tools/bootstrap.sh
+      - run: cmake --preset dev && cmake --build --preset dev
+      - run: ctest --preset dev
+      - run: python3 tools/bazel_smoke.py
+      - run: python3 tools/tls_bazel_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-and-test-logs
+          path: |
+            build/dev/Testing/Temporary/*.log
+            out/integration/**/results.json
+            out/integration/**/*.log
